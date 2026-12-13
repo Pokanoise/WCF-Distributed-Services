@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+
+    <!-- Inspired by this JS Calculator Tutorial! https://www.youtube.com/watch?v=I5kj-YsmWjM -->
+
+    <title>Calculator</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #4e342e 0%, #d7ccc8 100%);
+            font-family: Arial, sans-serif;
+            transform: scale(0.85);
+            transform-origin: center;
+        }
+
+        #calculator {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(145deg, #4e342e, #3e2723);
+            border-radius: 20px;
+            box-shadow: 12px 12px 24px rgba(0, 0, 0, 0.5), -6px -6px 12px rgba(255, 255, 255, 0.1);
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        #display {
+            width: 100%;
+            padding: 20px;
+            font-size: 5rem;
+            text-align: left;
+            border: groove;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0,0,0,0.4);
+            color: #fffbea;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.6), inset -2px -2px 6px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50px;
+            border: none;
+            background-color: #6d4c41;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.6), -2px -2px 6px rgba(255, 255, 255, 0.1);
+            color: #fffbea;
+            transition: 0.2s;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #8d6e63;
+            }
+
+        .operator-btn {
+            background-color: #d7ccc8;
+            color: #3e2723;
+        }
+
+            .operator-btn:hover {
+                background-color: #c7b7ad;
+            }
+
+            .operator-btn:active {
+                background-color: #b8a79d;
+                transform: scale(0.95);
+            }
+
+        #keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 25px;
+        }
+
+        .open-link {
+            width: 100%;
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1rem;
+        }
+
+            .open-link a {
+                text-decoration: none;
+                color: #fffbea;
+                background-color: #6d4c41;
+                padding: 10px 20px;
+                border-radius: 10px;
+                box-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+                transition: 0.2s;
+            }
+
+                .open-link a:hover {
+                    background-color: #8d6e63;
+                }
+    </style>
+</head>
+<body>
+
+    <div id="calculator">
+        <input id="display" readonly>
+        <div id="keys">
+            <button onclick="appendToDisplay('+')" class="operator-btn">+</button>
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+
+            <button onclick="appendToDisplay('-')" class="operator-btn">-</button>
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+
+            <button onclick="appendToDisplay('*')" class="operator-btn">*</button>
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+
+            <button onclick="appendToDisplay('/')" class="operator-btn">/</button>
+            <button onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+            <button onclick="calculate()">=</button>
+
+            <button onclick="deleteLast()" class="operator-btn">❎</button>
+            <button onclick="appendToDisplay('(')">(</button>
+            <button onclick="appendToDisplay(')')">)</button>
+            <button onclick="clearDisplay()" class="operator-btn">C</button>
+        </div>
+    </div>
+
+    <!-- Open link under the calculator -->
+    <div class="open-link">
+        <p>Open in local browser for compatibility (Enable Scripts):</p>
+        <a href="calculator.html" target="_blank">Open Calculator</a>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        function appendToDisplay(value) { display.value += value; }
+        function clearDisplay() { display.value = ''; }
+        function deleteLast() { display.value = display.value.slice(0, -1); }
+
+        function calculate() {
+            try {
+                let expression = display.value;
+                expression = expression.replace(/(\d)(\()/g, "$1*(");
+                expression = expression.replace(/(\))(\d)/g, ")*$2");
+                expression = expression.replace(/(\))(\()/g, ")*(");
+                display.value = eval(expression);
+            } catch (error) {
+                display.value = 'Error';
+            }
+        }
+    </script>
+
+</body>
+</html>

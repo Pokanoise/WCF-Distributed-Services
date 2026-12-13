@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Comfy Search 🍵</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+    <div class="header">
+        <h1>Comfy Search 🍵</h1>
+        <p class="subtitle">Type a city below to check the weather</p>
+        <p class="tagline">Stay informed, stay comfortable</p>
+
+    </div>
+
+    <!--  Amazing Weather App Tutorial Link: https://www.youtube.com/watch?v=4XNdFKLGN4M -->
+
+    <div class="container">
+        <!-- SEARCH BAR -->
+        <div class="search">
+            <input id="city" type="text" placeholder="Enter city name..." spellcheck="false">
+            <button id="btn">Search</button>
+        </div>
+
+        <!-- WEATHER CONTENT -->
+        <div class="weather">
+            <img src="https://openweathermap.org/img/wn/01d@2x.png" alt="Weather Icon" class="weather-icon" id="weather-icon">
+            <h1 class="temp" id="temperature">--°C</h1>
+            <h2 class="city" id="city-name">Search for a city</h2>
+            <p class="description" id="weather-description">Enter a city name above</p>
+
+            <div class="details">
+                <div class="col">
+                    <img src="Images/humidity.png" alt="Humidity Icon">
+                    <p class="value" id="humidity">--%</p>
+                    <p class="label">Humidity</p>
+                </div>
+                <div class="col">
+                    <img src="Images/wind.png" alt="Wind Icon">
+                    <!-- Wind icon created by Those Icons - Flaticon: https://www.flaticon.com/free-icons/wind -->
+                    <p class="value" id="wind">-- km/h</p>
+                    <p class="label">Wind Speed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- For Compatability Issues -->
+    <div class="open-link">
+        <p>Open in local browser for compatibility (Enable Scripts):</p>
+        <a href="WeatherApp.html" target="_blank">Open Weather App</a>
+    </div>
+
+    <script>
+
+        var apiKey = localStorage.getItem('openWeatherApiKey');
+        if (!apiKey) { apiKey = prompt('Paste your free OpenWeatherMap API key:'); if (apiKey) { localStorage.setItem('openWeatherApiKey', apiKey); } }
+        var apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=imperial&q=";
+
+        var searchBox = document.getElementById("city");
+        var searchBtn = document.getElementById("btn");
+        var weatherIcon = document.getElementById("weather-icon");
+        var temperature = document.getElementById("temperature");
+        var cityName = document.getElementById("city-name");
+        var weatherDesc = document.getElementById("weather-description");
+        var humidity = document.getElementById("humidity");
+        var wind = document.getElementById("wind");
+
+        function checkWeather(city) {
+            if (!city) city = "Tempe";
+
+            // Show loading state
+            cityName.innerHTML = "Loading...";
+            temperature.textContent = "--°F";
+            wind.textContent = "-- mph";
+            humidity.textContent = "--%";
+            weatherDesc.textContent = "Fetching data...";
+
+            // XMLHttpRequest
+            var xhr = new XMLHttpRequest();
+            var url = apiUrl + encodeURIComponent(city) + "&appid=" + apiKey;
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        try {
+                            var data = JSON.parse(xhr.responseText);
+
+                            if (data.cod !== 200) {
+                                throw new Error("City not found");
+                            }
+
+                            cityName.textContent = data.name;
+                            temperature.textContent = Math.floor(data.main.temp) + "°F";
+                            humidity.textContent = data.main.humidity + "%";
+                            wind.textContent = Math.floor(data.wind.speed) + " mph";
+                            weatherDesc.textContent = data.weather[0].description;
+
+                            var iconCode = data.weather[0].icon;
+                            weatherIcon.src = "https://openweathermap.org/img/wn/" + iconCode + "@2x.png";
+                            weatherIcon.alt = data.weather[0].description;
+
+                        } catch (error) {
+                            cityName.textContent = "City not found";
+                            weatherDesc.textContent = "Please try another city";
+                            weatherIcon.src = "https://openweathermap.org/img/wn/01d@2x.png";
+                        }
+                    } else {
+                        cityName.textContent = "Error loading data";
+                        weatherDesc.textContent = "Please try again";
+                    }
+                }
+            };
+
+            xhr.onerror = function () {
+                cityName.textContent = "Network error";
+                weatherDesc.textContent = "Check your connection";
+            };
+
+            xhr.open("GET", url, true);
+            xhr.send();
+        }
+
+        searchBtn.onclick = function () {
+            var city = searchBox.value.trim();
+            if (city) {
+                checkWeather(city);
+            }
+        };
+
+        searchBox.onkeyup = function (e) {
+            if (e.key === "Enter") {
+                var city = searchBox.value.trim();
+                if (city) {
+                    checkWeather(city);
+                }
+            }
+        };
+
+        // Default load Tempe weather
+        checkWeather("Tempe");
+    </script>
+</body>
+
+</html>
