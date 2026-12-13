@@ -2,6 +2,8 @@
 
 Build the services first, then build your own browser that uses them. This repo is the result: two WCF services in C#, a Windows Forms browser that consumes them, and a web page that reuses the same services from the browser.
 
+**Live demo:** [Comfy Browser Demos](https://pokanoise.github.io/WCF-Distributed-Services/) - the static weather and calculator pages from the desktop app. The full system runs in Visual Studio.
+
 ## How it fits together
 
 - Two services hold the logic
